@@ -1,0 +1,585 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>支付宝立减金领取</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    :root {
+      --alipay-blue: #1677FF;
+      --bg-primary: #F5F7FA;
+      --bg-card: #FFFFFF;
+      --color-gold: #FF6B00;
+      --color-primary: #333333;
+      --color-secondary: #666666;
+      --color-muted: #999999;
+      --success: #52C41A;
+      --border: #E5E7EB;
+    }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+      background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+      -webkit-font-smoothing: antialiased;
+    }
+    .phone-frame {
+      width: 375px;
+      height: 812px;
+      background: #000;
+      border-radius: 50px;
+      padding: 12px;
+      box-shadow: 0 0 0 2px #333, 0 0 0 4px #1a1a1a, 0 25px 50px rgba(0, 0, 0, 0.5);
+      position: relative;
+    }
+    .phone-frame::before {
+      content: '';
+      position: absolute;
+      top: 12px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 150px;
+      height: 34px;
+      background: #000;
+      border-radius: 20px;
+      z-index: 100;
+    }
+    .phone-frame::after {
+      content: '';
+      position: absolute;
+      right: -3px;
+      top: 120px;
+      width: 3px;
+      height: 80px;
+      background: #2a2a2a;
+      border-radius: 0 2px 2px 0;
+    }
+    .phone-screen {
+      width: 100%;
+      height: 100%;
+      background: var(--bg-primary);
+      border-radius: 40px;
+      overflow: hidden;
+      position: relative;
+    }
+    .status-bar {
+      height: 44px;
+      background: var(--alipay-blue);
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      padding: 0 28px 8px;
+      font-size: 14px;
+      font-weight: 600;
+      color: white;
+      position: relative;
+      z-index: 10;
+    }
+    .status-bar .time { font-weight: 600; }
+    .status-bar .icons { display: flex; gap: 5px; align-items: center; }
+    .status-bar .icon-cell { width: 17px; height: 10px; position: relative; }
+    .status-bar .icon-cell::before { content: ''; position: absolute; width: 6px; height: 6px; border: 1.5px solid white; border-radius: 50%; top: 0; left: 0; }
+    .status-bar .icon-cell::after { content: ''; position: absolute; width: 4px; height: 7px; background: white; border-radius: 1px; top: 2px; right: 2px; transform: rotate(-45deg); }
+    .status-bar .icon-wifi { width: 15px; height: 11px; position: relative; }
+    .status-bar .icon-wifi::before { content: ''; position: absolute; bottom: 0; left: 0; width: 100%; height: 2px; background: white; border-radius: 1px; }
+    .status-bar .icon-wifi::after { content: ''; position: absolute; bottom: 3px; left: 50%; transform: translateX(-50%); width: 8px; height: 8px; border: 1.5px solid white; border-bottom: none; border-radius: 50% 50% 0 0; }
+    .status-bar .icon-battery { display: flex; align-items: center; gap: 2px; }
+    .status-bar .battery-body { width: 22px; height: 10px; border: 1.5px solid white; border-radius: 3px; position: relative; padding: 1px; }
+    .status-bar .battery-body::after { content: ''; position: absolute; right: -3px; top: 50%; transform: translateY(-50%); width: 2px; height: 5px; background: white; border-radius: 0 1px 1px 0; }
+    .status-bar .battery-level { width: 75%; height: 100%; background: white; border-radius: 1px; }
+    .content {
+      height: calc(100% - 44px);
+      overflow-y: auto;
+      overflow-x: hidden;
+      -webkit-overflow-scrolling: touch;
+      background: var(--bg-primary);
+    }
+    .content::-webkit-scrollbar { display: none; }
+    .header {
+      background: var(--alipay-blue);
+      padding: 16px 20px 24px;
+      position: relative;
+    }
+    .header::after { content: ''; position: absolute; bottom: -20px; left: 0; right: 0; height: 40px; background: var(--alipay-blue); border-radius: 20px 20px 0 0; }
+    .header-title { color: white; font-size: 20px; font-weight: 600; text-align: center; position: relative; z-index: 1; }
+    .header-subtitle { color: rgba(255, 255, 255, 0.8); font-size: 12px; text-align: center; margin-top: 4px; position: relative; z-index: 1; }
+    .total-card {
+      background: linear-gradient(135deg, #FFF8E1 0%, #FFE4B5 100%);
+      border-radius: 20px;
+      padding: 28px 24px;
+      text-align: center;
+      margin: 30px 16px 20px;
+      box-shadow: 0 4px 20px rgba(255, 107, 0, 0.25);
+      position: relative;
+      z-index: 2;
+    }
+    .total-card::before { content: ''; position: absolute; top: -30px; left: -20px; right: -20px; height: 60px; background: linear-gradient(135deg, #FFF8E1 0%, #FFE4B5 100%); border-radius: 20px 20px 0 0; z-index: -1; }
+    .total-card .label { font-size: 13px; color: #8B5A00; margin-bottom: 8px; }
+    .total-card .amount { font-size: 52px; font-weight: bold; color: var(--color-gold); line-height: 1.1; text-shadow: 0 2px 4px rgba(0, 0, 0, 0.1); }
+    .total-card .currency { font-size: 28px; }
+    .total-card .desc { font-size: 11px; color: #8B5A00; margin-top: 10px; opacity: 0.8; }
+    .input-section { background: var(--bg-card); border-radius: 16px; padding: 16px; margin: 0 16px 16px; border: 1px solid var(--border); }
+    .input-section label { display: block; font-size: 12px; color: var(--color-muted); margin-bottom: 10px; }
+    .input-row { display: flex; gap: 10px; }
+    .input-row input { flex: 1; height: 44px; border: 1px solid var(--border); border-radius: 10px; padding: 0 14px; font-size: 16px; outline: none; background: var(--bg-primary); }
+    .input-row input:focus { border-color: var(--alipay-blue); }
+    .input-row button { padding: 0 18px; height: 44px; background: var(--alipay-blue); color: white; border: none; border-radius: 10px; font-size: 14px; font-weight: 500; cursor: pointer; }
+    .denomination-section { background: var(--bg-card); border-radius: 16px; padding: 20px 16px; margin: 0 16px 16px; border: 1px solid var(--border); }
+    .section-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; }
+    .section-title { font-size: 15px; font-weight: 600; color: var(--color-primary); }
+    .section-badge { font-size: 11px; color: var(--alipay-blue); background: rgba(22, 119, 255, 0.1); padding: 4px 10px; border-radius: 10px; font-weight: 500; }
+    .denomination-grid { display: grid; gap: 10px; }
+    .denomination-grid.grid-2x2 { grid-template-columns: repeat(2, 1fr); }
+    .denomination-grid.grid-3col { grid-template-columns: repeat(3, 1fr); }
+    .denomination-grid.grid-auto { grid-template-columns: repeat(auto-fit, minmax(100px, 1fr)); }
+    .denom-card { background: var(--bg-primary); border: 1px solid var(--border); border-radius: 12px; padding: 14px 8px; text-align: center; transition: all 0.3s ease; opacity: 0; transform: scale(0.8); }
+    .denom-card.active { opacity: 1; transform: scale(1); }
+    .denom-card:active { transform: scale(0.95); background: #e8e8e8; }
+    .denom-card .icon { font-size: 24px; margin-bottom: 6px; }
+    .denom-card .value { font-size: 18px; font-weight: 700; color: var(--color-primary); }
+    .denom-card .count { font-size: 12px; color: var(--color-secondary); margin-top: 2px; }
+    .denom-card .count span { color: var(--alipay-blue); font-weight: 600; }
+    .denom-card .subtotal { font-size: 11px; color: var(--color-gold); font-weight: 600; margin-top: 4px; }
+    .summary-row { display: flex; justify-content: space-between; align-items: center; margin-top: 16px; padding-top: 14px; border-top: 1px dashed var(--border); }
+    .summary-row .label { font-size: 13px; color: var(--color-secondary); }
+    .summary-row .total { font-size: 18px; font-weight: 700; color: var(--color-gold); }
+    .rules-section { background: var(--bg-card); border-radius: 16px; padding: 18px 16px; margin: 0 16px 120px; border: 1px solid var(--border); }
+    .rules-section .section-title { margin-bottom: 12px; font-size: 15px; }
+    .rules-list { list-style: none; }
+    .rules-list li { position: relative; padding-left: 16px; margin-bottom: 8px; font-size: 12px; color: var(--color-secondary); line-height: 1.5; }
+    .rules-list li:last-child { margin-bottom: 0; }
+    .rules-list li::before { content: '•'; position: absolute; left: 4px; color: var(--alipay-blue); font-weight: bold; }
+    .claim-bar {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      padding: 12px 16px;
+      padding-bottom: max(12px, env(safe-area-inset-bottom));
+      border-top: 1px solid var(--border);
+      z-index: 100;
+    }
+    .claim-btn {
+      width: 100%;
+      height: 50px;
+      background: var(--alipay-blue);
+      color: white;
+      border: none;
+      border-radius: 25px;
+      font-size: 17px;
+      font-weight: 600;
+      cursor: pointer;
+      box-shadow: 0 4px 16px rgba(22, 119, 255, 0.35);
+      transition: all 0.2s ease;
+    }
+    .claim-btn:active { transform: scale(0.98); background: #0958D9; }
+    .claim-btn:disabled { background: #CCCCCC; box-shadow: none; }
+
+    /* ========== 支付宝唤起动画 ========== */
+    .alipay-overlay {
+      position: absolute;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background: rgba(0, 0, 0, 0.85);
+      z-index: 500;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.4s ease;
+      border-radius: 40px;
+    }
+    .alipay-overlay.show { opacity: 1; pointer-events: auto; }
+    .alipay-logo {
+      width: 80px; height: 80px;
+      background: linear-gradient(135deg, #1677FF 0%, #0958D9 100%);
+      border-radius: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 24px;
+      animation: logoPulse 1.2s ease-in-out infinite;
+    }
+    .alipay-logo svg { width: 50px; height: 50px; fill: white; }
+    @keyframes logoPulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.08); }
+    }
+    .open-alipay-text { color: white; font-size: 18px; font-weight: 600; margin-bottom: 12px; }
+    .open-alipay-sub { color: rgba(255, 255, 255, 0.6); font-size: 13px; }
+    .redirect-bar { width: 200px; height: 3px; background: rgba(255, 255, 255, 0.2); border-radius: 2px; margin-top: 30px; overflow: hidden; }
+    .redirect-progress { width: 0%; height: 100%; background: #1677FF; border-radius: 2px; transition: width 0.1s linear; }
+
+    /* ========== 支付宝授权确认弹窗 ========== */
+    .auth-dialog {
+      position: absolute;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background: rgba(0, 0, 0, 0.5);
+      z-index: 600;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.3s ease;
+      border-radius: 40px;
+    }
+    .auth-dialog.show { opacity: 1; pointer-events: auto; }
+    .auth-dialog-box {
+      width: 300px;
+      background: white;
+      border-radius: 16px;
+      overflow: hidden;
+      transform: scale(0.9) translateY(20px);
+      transition: transform 0.3s ease;
+    }
+    .auth-dialog.show .auth-dialog-box { transform: scale(1) translateY(0); }
+    .auth-dialog-header { background: linear-gradient(135deg, #1677FF 0%, #0958D9 100%); padding: 20px; text-align: center; }
+    .auth-dialog-header .app-name { color: white; font-size: 18px; font-weight: 600; margin-bottom: 4px; }
+    .auth-dialog-header .app-desc { color: rgba(255, 255, 255, 0.7); font-size: 12px; }
+    .auth-dialog-body { padding: 24px 20px; }
+    .auth-dialog-body .info-row { display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px solid #f0f0f0; }
+    .auth-dialog-body .info-row:last-child { border-bottom: none; }
+    .auth-dialog-body .info-label { color: #666; font-size: 13px; }
+    .auth-dialog-body .info-value { color: #333; font-size: 13px; font-weight: 500; }
+    .auth-dialog-footer { padding: 0 20px 24px; }
+    .auth-confirm-btn { width: 100%; height: 46px; background: #1677FF; color: white; border: none; border-radius: 23px; font-size: 16px; font-weight: 600; cursor: pointer; transition: all 0.2s; }
+    .auth-confirm-btn:active { background: #0958D9; transform: scale(0.98); }
+    .auth-cancel-btn { width: 100%; height: 44px; background: transparent; color: #666; border: none; font-size: 15px; cursor: pointer; margin-top: 10px; }
+
+    /* ========== 领取成功弹窗 ========== */
+    .success-overlay {
+      position: absolute;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background: rgba(0, 0, 0, 0.6);
+      z-index: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.3s ease;
+      border-radius: 40px;
+    }
+    .success-overlay.show { opacity: 1; pointer-events: auto; }
+    .success-dialog {
+      width: 280px;
+      background: white;
+      border-radius: 20px;
+      overflow: hidden;
+      transform: scale(0.8);
+      transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .success-overlay.show .success-dialog { transform: scale(1); }
+    .success-dialog-header { background: linear-gradient(135deg, #52C41A 0%, #389E0D 100%); padding: 30px 20px; text-align: center; }
+    .success-icon { width: 60px; height: 60px; background: white; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 16px; }
+    .success-icon svg { width: 36px; height: 36px; fill: #52C41A; }
+    .success-dialog-header .success-title { color: white; font-size: 20px; font-weight: 700; margin-bottom: 6px; }
+    .success-dialog-header .success-amount { color: rgba(255, 255, 255, 0.9); font-size: 14px; }
+    .success-dialog-body { padding: 24px 20px; }
+    .success-tip { background: #F6FFED; border: 1px solid #B7EB8F; border-radius: 8px; padding: 12px; margin-bottom: 16px; }
+    .success-tip p { color: #52C41A; font-size: 13px; line-height: 1.5; text-align: center; }
+    .card-package-btn {
+      width: 100%; height: 46px;
+      background: #1677FF; color: white;
+      border: none; border-radius: 23px;
+      font-size: 16px; font-weight: 600;
+      cursor: pointer;
+      display: flex; align-items: center; justify-content: center; gap: 8px;
+      transition: all 0.2s;
+    }
+    .card-package-btn:active { background: #0958D9; transform: scale(0.98); }
+    .card-package-btn svg { width: 18px; height: 18px; fill: white; }
+    .view-detail-btn { width: 100%; height: 44px; background: transparent; color: #666; border: none; font-size: 15px; cursor: pointer; margin-top: 10px; }
+
+    /* Toast */
+    .toast {
+      position: absolute;
+      top: 50%; left: 50%;
+      transform: translate(-50%, -50%) scale(0.9);
+      background: rgba(0, 0, 0, 0.75);
+      color: white;
+      padding: 14px 28px;
+      border-radius: 12px;
+      font-size: 15px;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.3s ease;
+      z-index: 1000;
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+    }
+    .toast.show { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+
+    @keyframes bounceIn {
+      0% { opacity: 0; transform: scale(0.5); }
+      60% { transform: scale(1.05); }
+      100% { opacity: 1; transform: scale(1); }
+    }
+    .denom-card.animate { animation: bounceIn 0.4s ease forwards; }
+    .home-indicator { position: absolute; bottom: 8px; left: 50%; transform: translateX(-50%); width: 134px; height: 5px; background: #000; border-radius: 3px; z-index: 200; }
+  </style>
+</head>
+<body>
+  <div class="phone-frame">
+    <div class="phone-screen">
+      <div class="status-bar">
+        <span class="time">9:41</span>
+        <div class="icons">
+          <div class="icon-cell"></div>
+          <div class="icon-wifi"></div>
+          <div class="icon-battery"><div class="battery-body"><div class="battery-level"></div></div></div>
+        </div>
+      </div>
+
+      <div class="content">
+        <div class="header">
+          <h1 class="header-title">🎁 立减金领取</h1>
+          <p class="header-subtitle">支付宝限时活动</p>
+        </div>
+
+        <div class="total-card">
+          <p class="label">可领取立减金总额</p>
+          <p class="amount"><span class="currency">¥</span><span id="totalAmount">382</span></p>
+          <p class="desc">已为您拆分为最优面值组合</p>
+        </div>
+
+        <div class="input-section">
+          <label>💡 输入金额测试面值拆分（如 156、66、8）</label>
+          <div class="input-row">
+            <input type="number" id="amountInput" value="156" placeholder="输入金额">
+            <button onclick="updateAmount()">刷新</button>
+          </div>
+        </div>
+
+        <div class="denomination-section">
+          <div class="section-header">
+            <span class="section-title">💰 面值组合明细</span>
+            <span class="section-badge">共 <span id="totalCount">0</span> 张</span>
+          </div>
+          <div class="denomination-grid" id="denomGrid"></div>
+          <div class="summary-row">
+            <span class="label">组合合计</span>
+            <span class="total">¥ <span id="summaryTotal">0</span></span>
+          </div>
+        </div>
+
+        <div class="rules-section">
+          <h3 class="section-title">📋 使用规则</h3>
+          <ul class="rules-list">
+            <li>单笔消费满对应面值金额即可使用</li>
+            <li>立减金限支付宝合作商户使用</li>
+            <li>不可叠加，不找零，不兑换现金</li>
+            <li>有效期至 2026年12月31日</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="claim-bar">
+        <button class="claim-btn" id="claimBtn" onclick="startClaim()">
+          立即领取 ¥<span id="btnAmount">382</span> 立减金
+        </button>
+      </div>
+
+      <!-- 支付宝唤起动画 -->
+      <div class="alipay-overlay" id="alipayOverlay">
+        <div class="alipay-logo">
+          <svg viewBox="0 0 1024 1024" xmlns="http://www.w3.org/2000/svg">
+            <path d="M401.9 273.5c-28 0-54 5.5-77.5 15.5 3.5-69 49.5-124.5 115.5-124.5 66 0 116 55.5 115.5 124.5-26-11-55-17-86.5-17-102.5 0-185.5 66.5-185.5 149 0 82.5 83 149 185.5 149s185.5-66.5 185.5-149c0-26-7-51-19.5-73 32 22 70.5 35 112.5 35 117 0 212-77.5 212-173S673.5 106 556.5 106C441.5 106 353.5 179.5 353.5 273.5c0 15 1.5 29.5 4.5 44 14-12.5 30-23 47-30.5-8.5-5-15-13.5-15-23 0-15 13.5-27 29.5-27h86.5c15.5 0 28.5 12 28.5 27 0 14.5-12.5 26.5-28.5 26.5H439c-17 0-31-12-31-27 0-12.5 9.5-23 22.5-26l1.5-0.5z"/>
+          </svg>
+        </div>
+        <p class="open-alipay-text">正在打开支付宝...</p>
+        <p class="open-alipay-sub">即将跳转到支付宝授权</p>
+        <div class="redirect-bar"><div class="redirect-progress" id="redirectProgress"></div></div>
+      </div>
+
+      <!-- 支付宝授权确认弹窗 -->
+      <div class="auth-dialog" id="authDialog">
+        <div class="auth-dialog-box">
+          <div class="auth-dialog-header">
+            <div class="app-name">支付宝授权</div>
+            <div class="app-desc">授权活动运营平台领取立减金</div>
+          </div>
+          <div class="auth-dialog-body">
+            <div class="info-row"><span class="info-label">授权项目</span><span class="info-value">立减金领取服务</span></div>
+            <div class="info-row"><span class="info-label">授权内容</span><span class="info-value">领取和使用立减金</span></div>
+            <div class="info-row"><span class="info-label">立减金额度</span><span class="info-value" id="authAmount">¥382</span></div>
+          </div>
+          <div class="auth-dialog-footer">
+            <button class="auth-confirm-btn" onclick="confirmAuth()">确认授权</button>
+            <button class="auth-cancel-btn" onclick="cancelAuth()">取消</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 领取成功弹窗 -->
+      <div class="success-overlay" id="successOverlay">
+        <div class="success-dialog">
+          <div class="success-dialog-header">
+            <div class="success-icon">
+              <svg viewBox="0 0 1024 1024" xmlns="http://www.w3.org/2000/svg"><path d="M416 896L96 544l92.5-96L416 704l419.5-451.5L960 384 416 896z"/></svg>
+            </div>
+            <div class="success-title">领取成功</div>
+            <div class="success-amount" id="successAmount">¥382 立减金已到账</div>
+          </div>
+          <div class="success-dialog-body">
+            <div class="success-tip"><p>💳 立减金已放入支付宝卡包<br>请在有效期内使用</p></div>
+            <button class="card-package-btn" onclick="goToCardPackage()">
+              <svg viewBox="0 0 1024 1024" xmlns="http://www.w3.org/2000/svg"><path d="M896 128H128c-35.3 0-64 28.7-64 64v640c0 35.3 28.7 64 64 64h768c35.3 0 64-28.7 64-64V192c0-35.3-28.7-64-64-64zm-64 640H192V256h640v512zm64-384H128v64h768v-64z"/></svg>
+              去卡包查看
+            </button>
+            <button class="view-detail-btn" onclick="closeSuccess()">查看详情</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="toast" id="toast"></div>
+      <div class="home-indicator"></div>
+    </div>
+  </div>
+
+  <script>
+    const DENOMINATIONS = [
+      { value: 100, icon: '💰' },
+      { value: 50, icon: '💵' },
+      { value: 10, icon: '🔟' },
+      { value: 5, icon: '🖐️' },
+      { value: 1, icon: '1️⃣' }
+    ];
+    let currentAmount = 156;
+
+    function splitDenominations(amount) {
+      const result = [];
+      let remaining = amount;
+      for (const denom of DENOMINATIONS) {
+        if (remaining >= denom.value) {
+          const count = Math.floor(remaining / denom.value);
+          result.push({ value: denom.value, count: count, icon: denom.icon, subtotal: denom.value * count });
+          remaining -= count * denom.value;
+        }
+      }
+      return result;
+    }
+
+    function renderDenominationCards(splits) {
+      const grid = document.getElementById('denomGrid');
+      grid.innerHTML = '';
+      grid.className = 'denomination-grid';
+      const activeSplits = splits.filter(s => s.count > 0);
+      
+      // 根据数量设置布局
+      if (activeSplits.length === 4) {
+        grid.classList.add('grid-2x2');
+      } else if (activeSplits.length <= 3) {
+        grid.classList.add('grid-3col');
+      } else {
+        grid.classList.add('grid-auto');
+      }
+      
+      let totalCount = 0;
+      activeSplits.forEach((split, index) => {
+        totalCount += split.count;
+        const card = document.createElement('div');
+        card.className = 'denom-card';
+        card.innerHTML = `<div class="icon">${split.icon}</div><div class="value">${split.value}元</div><div class="count">× <span>${split.count}</span></div><div class="subtotal">= ${split.subtotal}元</div>`;
+        grid.appendChild(card);
+        setTimeout(() => { card.classList.add('active', 'animate'); }, index * 80);
+      });
+      document.getElementById('totalCount').textContent = totalCount;
+    }
+
+    function updateDisplay() {
+      const splits = splitDenominations(currentAmount);
+      renderDenominationCards(splits);
+      document.getElementById('totalAmount').textContent = currentAmount;
+      document.getElementById('btnAmount').textContent = currentAmount;
+      document.getElementById('summaryTotal').textContent = currentAmount;
+      document.getElementById('authAmount').textContent = '¥' + currentAmount;
+      document.getElementById('successAmount').textContent = '¥' + currentAmount + ' 立减金已到账';
+    }
+
+    function updateAmount() {
+      const input = document.getElementById('amountInput');
+      let value = parseInt(input.value) || 0;
+      if (value < 1) value = 1;
+      if (value > 10000) { value = 10000; input.value = 10000; showToast('单次上限10000元'); }
+      currentAmount = value;
+      updateDisplay();
+    }
+
+    /* ==================== 领取流程 ==================== */
+    function startClaim() {
+      const btn = document.getElementById('claimBtn');
+      btn.disabled = true;
+
+      // Step 1: 显示支付宝唤起动画
+      const overlay = document.getElementById('alipayOverlay');
+      const progress = document.getElementById('redirectProgress');
+      overlay.classList.add('show');
+
+      let percent = 0;
+      const interval = setInterval(() => {
+        percent += 5;
+        progress.style.width = percent + '%';
+        if (percent >= 100) {
+          clearInterval(interval);
+          // Step 2: 显示授权弹窗
+          setTimeout(() => {
+            overlay.classList.remove('show');
+            progress.style.width = '0%';
+            document.getElementById('authDialog').classList.add('show');
+          }, 300);
+        }
+      }, 80);
+    }
+
+    function confirmAuth() {
+      document.getElementById('authDialog').classList.remove('show');
+      const btn = document.getElementById('claimBtn');
+      btn.textContent = '领取中...';
+
+      // 模拟领取
+      setTimeout(() => {
+        document.getElementById('successOverlay').classList.add('show');
+        btn.disabled = false;
+        btn.textContent = '已领取 ✓';
+        btn.style.background = '#52C41A';
+      }, 1200);
+    }
+
+    function cancelAuth() {
+      document.getElementById('authDialog').classList.remove('show');
+      document.getElementById('claimBtn').disabled = false;
+      showToast('已取消授权');
+    }
+
+    function goToCardPackage() {
+      document.getElementById('successOverlay').classList.remove('show');
+      showToast('已打开支付宝卡包');
+    }
+
+    function closeSuccess() {
+      document.getElementById('successOverlay').classList.remove('show');
+    }
+
+    function showToast(message) {
+      const toast = document.getElementById('toast');
+      toast.textContent = message;
+      toast.classList.add('show');
+      setTimeout(() => toast.classList.remove('show'), 2500);
+    }
+
+    document.addEventListener('DOMContentLoaded', updateDisplay);
+    document.getElementById('amountInput').addEventListener('keypress', (e) => { if (e.key === 'Enter') updateAmount(); });
+  </script>
+</body>
+</html>
